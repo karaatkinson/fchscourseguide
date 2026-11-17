@@ -562,11 +562,11 @@
     };
     var html = '<ol class="pathway-list">' + pw.steps.map(function (st) {
       return '<li value="' + st.num + '">' +
-        (st.courses.length > 1 ? '<span class="pw-choose">Choose one:</span><br>' : '') +
+        (st.courses.length > 1 ? '<span class="pw-choose">Choose One:</span><br>' : '') +
         st.courses.map(item).join('<br>') + '</li>';
     }).join('') + '</ol>';
     if (pw.note) html += '<p class="pw-note">' + escapeHtml(pw.note) + '</p>';
-    html += '<p class="pw-view"><a href="#pathway=' + encodeURIComponent(pw.slug) + '" data-pathway="' + escapeHtml(pw.slug) + '">See this pathway in the course list</a></p>';
+    html += '<p class="pw-view"><a href="#pathway=' + encodeURIComponent(pw.slug) + '" data-pathway="' + escapeHtml(pw.slug) + '">See This Pathway in the Course List</a></p>';
     return '<h3>' + escapeHtml(pathwayTitle(pw.name)) + '</h3><div class="dc-block">' + html + '</div>';
   }
 
@@ -594,14 +594,14 @@
       count += st.courses.length;
       return '<li class="pw-step"><div class="pw-step-num" aria-hidden="true">' + st.num + '</div><div class="pw-step-body">' +
         '<p class="pw-step-label">Step ' + st.num + (st.label ? ' · ' + escapeHtml(st.label) : '') +
-        (st.courses.length > 1 ? ' <span class="pw-choose">· Choose one</span>' : '') + '</p>' +
+        (st.courses.length > 1 ? ' <span class="pw-choose">· Choose One</span>' : '') + '</p>' +
         st.courses.map(courseRow).join('') + '</div></li>';
     }).join('') + '</ol>';
     var src = state.nlpsConfig && state.nlpsConfig.source;
     html += '<p class="pw-source">Course order follows the Indiana Next Level Programs of Study' +
       (src ? ' (' + escapeHtml(src.replace(/^Indiana Next Level Programs of Study \(NLPS\)\s*/i, '')) + ')' : '') +
       '. Only courses offered at FC are listed. Check each course’s prerequisites and talk with your counselor when planning.</p>' +
-      '<button class="filter-clear pw-back" id="pwBack">← Back to all courses</button></section>';
+      '<button class="filter-clear pw-back" id="pwBack">← Back to All Courses</button></section>';
     main.innerHTML = html;
     main.querySelectorAll('.course-row').forEach(function (row) {
       row.addEventListener('click', function () { openCourse(row.getAttribute('data-id')); });
@@ -668,7 +668,7 @@
       }
       btn.hidden = false;
       btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-      btn.textContent = expanded ? 'See less' : 'See more (' + (tiles.length - limit) + ')';
+      btn.textContent = expanded ? 'See Less' : 'See More (' + (tiles.length - limit) + ')';
     });
   }
   var limitTimer;
@@ -707,11 +707,11 @@
 
   var QUICK_TILES = ['ap', 'dual', 'ncaa', 'credential', 'wbl'];
   var QUICK_TEXT = {
-    ap: ['AP courses', 'College-level courses with an AP exam'],
-    dual: ['Dual credit', 'Earn high school and college credit'],
-    ncaa: ['NCAA-approved', 'Count toward NCAA eligibility'],
-    credential: ['Industry credentials', 'Earn a certification or credential'],
-    wbl: ['Work-based learning', 'Includes on-the-job learning hours']
+    ap: ['AP Courses', 'College-level courses with an AP exam'],
+    dual: ['Dual Credit', 'Earn high school and college credit'],
+    ncaa: ['NCAA-Approved', 'Count toward NCAA eligibility'],
+    credential: ['Industry Credentials', 'Earn a certification or credential'],
+    wbl: ['Work-Based Learning', 'Includes on-the-job learning hours']
   };
 
   function renderHome() {
@@ -722,7 +722,7 @@
 
     // "How to use this guide": the same list as the help pop-up, so the two never disagree.
     var howto = document.getElementById('howtoList');
-    howto.innerHTML = Array.prototype.map.call(document.querySelectorAll('#helpList > li'), function (li) {
+    if (howto) howto.innerHTML = Array.prototype.map.call(document.querySelectorAll('#helpList > li'), function (li) {
       var label = li.querySelector('strong');
       var title = label ? label.textContent : '';
       var text = li.textContent.replace(title, '').replace(/^\s*\|\s*/, '');
@@ -786,7 +786,7 @@
     addLink(site.plannerUrl, 'Course Planner and Diploma Tracker', 'Build your 4-year plan', 'Link needed (question 1)');
     document.getElementById('homeLinks').innerHTML = links.join('');
     if (site.schoolUrl) {
-      document.getElementById('footerSchool').innerHTML = ' <a href="' + escapeHtml(site.schoolUrl) + '" target="_blank" rel="noopener">Franklin Central High School website ↗</a>';
+      document.getElementById('footerSchool').innerHTML = ' <a href="' + escapeHtml(site.schoolUrl) + '" target="_blank" rel="noopener">Franklin Central High School Website ↗</a>';
     }
 
     // Wiring
@@ -899,11 +899,11 @@
     html += '</div>';
     if (state.nlps.length) {
       html += '<div class="filter-group" role="group" aria-label="Pathway"><label class="filter-group-label" for="pathwaySelect">Pathway</label>' +
-        '<select class="filter-select" id="pathwaySelect"><option value="">All pathways</option>' +
+        '<select class="filter-select" id="pathwaySelect"><option value="">All Pathways</option>' +
         state.nlps.map(function (pw) { return '<option value="' + escapeHtml(pw.slug) + '">' + escapeHtml(pw.name) + '</option>'; }).join('') +
         '</select></div>';
     }
-    html += '<button class="filter-clear" id="filterClear">Clear filters</button>';
+    html += '<button class="filter-clear" id="filterClear">Clear Filters</button>';
     bar.innerHTML = html;
     var sel = document.getElementById('pathwaySelect');
     if (sel) sel.addEventListener('change', function () { showPathway(sel.value || null); });
