@@ -114,6 +114,11 @@
     out = out.replace(/\*\*/g, '');
     return out.trim();
   }
+  // A department note line that starts with "Department Resources:" (any leading * is ignored).
+  var RESOURCE_RE = /^[\s*]*department resources?\s*:\s*/i;
+  function isResourceNote(n) { return RESOURCE_RE.test(n); }
+  function resourceText(n) { return n.replace(RESOURCE_RE, ''); }
+
   function cleanKey(s) {
     return cleanCell(s).replace(/[*_]/g, '').replace(/:\s*$/, '').trim();
   }
@@ -995,7 +1000,14 @@
       if (!list.length && !showEmptyDept) return;
       html += '<section class="dept-section"><h2 class="dept-heading">' + escapeHtml(d.name) + '</h2>';
       if (d.notes.length && list.length) {
-        html += '<div class="dept-note">' + d.notes.map(function (n) { return '<p>' + escapeHtml(n) + '</p>'; }).join('') + '</div>';
+        // Department page shows every note: general notes first, then Department Resources.
+        var general = d.notes.filter(function (n) { return !isResourceNote(n); });
+        var resources = d.notes.filter(isResourceNote);
+        html += '<div class="dept-note">' +
+          general.map(function (n) { return '<p>' + renderRich(n) + '</p>'; }).join('') +
+          resources.map(function (n) {
+            return '<p class="dept-resources"><strong>Department Resources:</strong> ' + renderRich(resourceText(n)) + '</p>';
+          }).join('') + '</div>';
       }
       if (d.error && !d.courses.length) {
         html += '<p class="empty-state">This department’s guide has not been added yet (guides/' + escapeHtml(d.file) + ').</p>';
@@ -1119,8 +1131,11 @@
 
     var prereqInner = row('prereq', c, { rich: link }) + row('coreq', c, { hideEmpty: true, rich: link }) +
       (isYes(c.f.application) ? row('application', c, { rich: {} }) : '');
-    if (c.dept.notes.length && hasValue(c.f.prereq)) {
-      prereqInner += c.dept.notes.map(function (n) { return '<p><em>' + escapeHtml(n) + '</em></p>'; }).join('');
+    // Course panel shows the department's general notes (like the prerequisite-level note),
+    // but not its Department Resources line, which belongs on the department page only.
+    var trayNotes = c.dept.notes.filter(function (n) { return !isResourceNote(n); });
+    if (trayNotes.length && hasValue(c.f.prereq)) {
+      prereqInner += trayNotes.map(function (n) { return '<p><em>' + renderRich(n) + '</em></p>'; }).join('');
     }
     html += block('Prerequisites & Requirements', prereqInner);
 

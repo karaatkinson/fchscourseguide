@@ -635,3 +635,8 @@ a.tile:hover, a.tile:focus-visible {
 .see-more::after { content: '\25BE'; font-size: 0.8rem; }
 .see-more[aria-expanded="true"]::after { content: '\25B4'; }
 .see-more[hidden] { display: none; }
+
+/* Department Resources line on the department page */
+.dept-note .dept-resources { margin-top: 6px; }
+.dept-note .dept-resources strong { color: var(--blue); }
+.dept-note a { color: var(--blue); font-weight: 600; }

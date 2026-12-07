@@ -74,6 +74,8 @@ Course Title · Department · Course Description · Grade Level(s) · Length & C
   - "first course" puts a course at step 1.
   - "follows *Course Title*" puts it one step after that course.
   - "also part of the *Name* pathway" or "also an option in the *Name* pathway" adds the course to another pathway. To give it a different position in that pathway, add the courses it follows in parentheses, for example `also part of the Business Administration pathway (follows Management Fundamentals or Marketing Fundamentals)`.
+- **Department Resources:** a line above the first table that starts with `Department Resources:` shows only on the department page, as clickable links (for example, `Department Resources: Freshman Social Studies Options`, with the words linked in Google Docs). Other notes above the first table, like the prerequisite-level note, show on the department page and in each course's details.
+- Links in a course's Other Notes / Footnotes row show in that course's details.
 - A "Things to check with the department" list placed above the first table is treated as an internal note and is not shown on the site.
   - Write pathway names the same way in every course (for example, always "Marketing & Sales"). Courses whose position can't be worked out are listed under "Also in this pathway" without a number.
 
