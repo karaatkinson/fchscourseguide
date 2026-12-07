@@ -37,6 +37,7 @@
     ['collegeCodes', 'College Course Code(s) & Title(s)'],
     ['dualElig', 'Dual Credit Eligibility (GPA/test scores)'],
     ['code', 'FC / State Course Code'],
+    ['icc', 'Indiana College Core'],
     ['notes', 'Other Notes / Footnotes'],
     ['year', 'School Year This Applies To']
   ];
@@ -73,6 +74,44 @@
   ];
   var GRADES = [9, 10, 11, 12];
 
+  // Length filter. "1–2 semesters" and "1 or 2 semesters" match both chips.
+  var LENGTHS = [{ id: '1', label: '1 Semester' }, { id: '2', label: '2 Semesters' }];
+  function semesterOptions(c) {
+    var m = String(c.f.length || '').match(/^(.*?)\bsem(?:ester)?s?\b/i);
+    if (!m) return [];
+    var nums = (m[1].match(/\d+/g) || []).map(Number);
+    if (/\d\s*[–—-]\s*\d/.test(m[1]) && nums.length === 2) {
+      var out = [];
+      for (var n = nums[0]; n <= nums[1]; n++) out.push(String(n));
+      return out;
+    }
+    return nums.map(String);
+  }
+
+  // Indiana College Core dropdown. Each category matches when its words appear in the
+  // course's "Indiana College Core" row (for example, "Yes; Social Science").
+  var ICC_OPTIONS = [
+    { id: 'all', label: 'All ICC Courses' },
+    { id: 'communication', label: 'Communication', re: /communication/i },
+    { id: 'composition', label: 'Composition', re: /composition/i },
+    { id: 'humanities', label: 'Humanities', re: /humanities/i },
+    { id: 'lab-science', label: 'Lab Science', re: /lab(oratory)?\s*science/i },
+    { id: 'mathematics', label: 'Mathematics', re: /math/i },
+    { id: 'social-science', label: 'Social Science', re: /social\s*science/i },
+    { id: 'writing', label: 'Writing', re: /writing/i },
+    { id: 'elective', label: 'ICC Elective Only', re: /elective/i }
+  ];
+  function isICC(c) {
+    var v = (c.f.icc || '').trim();
+    return hasValue(v) && !/^(no|not)\b/i.test(v);
+  }
+  function iccMatches(c, id) {
+    if (!isICC(c)) return false;
+    if (id === 'all') return true;
+    var opt = ICC_OPTIONS.filter(function (o) { return o.id === id; })[0];
+    return !!(opt && opt.re && opt.re.test(c.f.icc));
+  }
+
   var state = {
     config: null,
     departments: [],   // {name, slug, file, notes:[], courses:[], loaded:bool}
@@ -83,6 +122,8 @@
     search: '',
     grade: null,
     flags: {},
+    length: null,      // '1' or '2' semesters
+    icc: null,         // Indiana College Core option id
     pathway: null,     // slug of the NLPS pathway being viewed
     view: 'home',      // 'home' or 'catalog'
     site: {},          // data/site.json (home page links)
@@ -700,6 +741,7 @@
   }
   function resetFilters() {
     state.grade = null; state.flags = {}; state.search = ''; state.pathway = null; state.dept = 'all';
+    state.length = null; state.icc = null;
     document.getElementById('searchInput').value = '';
   }
   function openFilterBar() {
@@ -843,6 +885,8 @@
   function matches(c, ignoreDept) {
     if (!ignoreDept && state.dept !== 'all' && c.dept.slug !== state.dept) return false;
     if (state.grade && c.grades && c.grades.indexOf(state.grade) === -1) return false;
+    if (state.length && semesterOptions(c).indexOf(state.length) === -1) return false;
+    if (state.icc && !iccMatches(c, state.icc)) return false;
     var flags = activeFlagFilters();
     for (var i = 0; i < flags.length; i++) if (!flags[i].test(c)) return false;
     if (state.search) {
@@ -901,7 +945,17 @@
     FLAG_FILTERS.forEach(function (f) {
       html += '<button class="filter-chip" data-flag="' + f.id + '">' + escapeHtml(f.label) + '</button>';
     });
-    html += '</div>';
+    html += '</div><div class="filter-group" role="group" aria-label="Length"><span class="filter-group-label">Length</span>';
+    LENGTHS.forEach(function (l) {
+      html += '<button class="filter-chip" data-length="' + l.id + '">' + escapeHtml(l.label) + '</button>';
+    });
+    html += '</div><div class="filter-group" role="group" aria-label="Indiana College Core"><label class="filter-group-label" for="iccSelect">Indiana College Core</label>' +
+      '<select class="filter-select" id="iccSelect"><option value="">Any Course</option>' +
+      ICC_OPTIONS.map(function (o) {
+        var n = state.courses.filter(function (c) { return iccMatches(c, o.id); }).length;
+        return '<option value="' + o.id + '">' + escapeHtml(o.label) + ' (' + n + ')</option>';
+      }).join('') +
+      '</select></div>';
     if (state.nlps.length) {
       html += '<div class="filter-group" role="group" aria-label="Pathway"><label class="filter-group-label" for="pathwaySelect">Pathway</label>' +
         '<select class="filter-select" id="pathwaySelect"><option value="">All Pathways</option>' +
@@ -912,6 +966,19 @@
     bar.innerHTML = html;
     var sel = document.getElementById('pathwaySelect');
     if (sel) sel.addEventListener('change', function () { showPathway(sel.value || null); });
+    bar.querySelectorAll('[data-length]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-length');
+        state.length = state.length === id ? null : id;
+        refresh();
+      });
+    });
+    var iccSel = document.getElementById('iccSelect');
+    iccSel.addEventListener('change', function () {
+      state.icc = iccSel.value || null;
+      if (state.pathway) { state.pathway = null; writeHash(); }
+      refresh();
+    });
 
     bar.querySelectorAll('[data-grade]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -929,6 +996,7 @@
     });
     document.getElementById('filterClear').addEventListener('click', function () {
       state.grade = null; state.flags = {}; state.search = ''; state.pathway = null;
+      state.length = null; state.icc = null;
       document.getElementById('searchInput').value = '';
       writeHash();
       refresh();
@@ -947,7 +1015,15 @@
     });
     var sel = document.getElementById('pathwaySelect');
     if (sel) sel.value = state.pathway || '';
-    var n = (state.grade ? 1 : 0) + activeFlagFilters().length + (state.pathway ? 1 : 0);
+    document.querySelectorAll('#filterBar [data-length]').forEach(function (btn) {
+      var on = state.length === btn.getAttribute('data-length');
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', on);
+    });
+    var iccSel = document.getElementById('iccSelect');
+    if (iccSel) iccSel.value = state.icc || '';
+    var n = (state.grade ? 1 : 0) + activeFlagFilters().length + (state.pathway ? 1 : 0) +
+      (state.length ? 1 : 0) + (state.icc ? 1 : 0);
     var toggle = document.getElementById('filtersToggleBtn');
     toggle.textContent = n ? 'Filters (' + n + ')' : 'Filters';
   }
@@ -1160,10 +1236,12 @@
     if (hasValue(c.f.code) && c.f.code.trim() !== shortCode(c.f.code)) more += row('code', c);
     more += row('ap', c) + row('ncaa', c) +
       row('credential', c, { hideEmpty: true }) + (hasWBL(c) ? row('wbl', c) : '') +
-      row('texts', c, { hideEmpty: true }) + row('notes', c, { hideEmpty: true, rich: link });
+      row('texts', c, { hideEmpty: true }) + row('icc', c, { hideEmpty: true });
     c.extras.forEach(function (x) {
       if (hasValue(x.value)) more += '<p><strong>' + escapeHtml(x.label) + ':</strong> ' + renderRich(x.value) + '</p>';
     });
+    // Other Notes / Footnotes is always the last item in the course panel.
+    more += row('notes', c, { hideEmpty: true, rich: link });
     html += block('Additional Information', more);
 
     html += '<p class="detail-source">From the ' + escapeHtml(c.dept.name) + ' ' +

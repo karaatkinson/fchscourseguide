@@ -102,6 +102,12 @@ The **Pathway** filter and the numbered pathway list in each course's details co
 - Add `"note": "..."` to a pathway to show a message with it (used for Interior Design and Biomedical Sciences).
 - The guide's own **Pathway / Sequence** text is still shown under At a Glance exactly as written.
 
+## Indiana College Core and length filters
+
+- **Indiana College Core** dropdown (under Filters): reads each course's **Indiana College Core** row. A course counts as ICC when the row says anything other than blank, No, or N/A. Each category matches when its name appears in the row, for example `Yes; Social Science`. "ICC Elective Only" matches the word "Elective." Each option shows how many courses it finds.
+- **Length** chips (1 Semester / 2 Semesters): read the **Length & Credits** row. A course written as "1–2 semesters" or "1 or 2 semesters" appears under both.
+- In each course's details, **Other Notes / Footnotes** is always last, and Indiana College Core appears just above it.
+
 ## Repeatable courses
 
 The **Max Times Course May Be Taken** row (or the newer **Course may be taken up to [X] times** row) appears under At a Glance only when the course can be taken more than once, for example "Course may be taken up to 3 times (6 credits max)." A value of 1 is hidden. Wording without a number, like "Once per school year (…)," is shown as written.
